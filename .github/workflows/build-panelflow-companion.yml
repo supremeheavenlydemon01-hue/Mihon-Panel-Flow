@@ -47,7 +47,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
+      - name: Run required Gradle check
+        run: ./gradlew check
       - name: Prepare build logs directory
         run: mkdir -p build-logs
 
