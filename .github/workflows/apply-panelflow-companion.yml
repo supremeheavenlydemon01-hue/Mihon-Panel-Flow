@@ -1,0 +1,60 @@
+name: Apply PanelFlow Companion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-companion:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/panelflow-companion
+          fetch-depth: 0
+
+      - name: Verify and apply Companion patch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          EXPECTED_BASE="661483bf6cfda5d9c9f3c09cf1cdccd8a7d45847"
+          ZIP_FILE="panelflow-companion-package (1).zip"
+          PACKAGE_DIR="/tmp/panelflow-companion"
+
+          test -f "$ZIP_FILE"
+          git cat-file -e "$EXPECTED_BASE^{commit}"
+          git merge-base --is-ancestor "$EXPECTED_BASE" HEAD
+
+          mkdir -p "$PACKAGE_DIR"
+          unzip -q "$ZIP_FILE" -d "$PACKAGE_DIR"
+
+          PATCH_FILE="$PACKAGE_DIR/panelflow-companion.patch"
+          test -f "$PATCH_FILE"
+
+          git apply --check "$PATCH_FILE"
+          git apply "$PATCH_FILE"
+
+          git diff --check
+
+      - name: Commit and push changes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 1
+          fi
+
+          git commit -m "Apply PanelFlow Companion"
+          git push origin HEAD:feature/panelflow-companion
