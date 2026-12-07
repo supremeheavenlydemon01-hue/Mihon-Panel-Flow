@@ -125,6 +125,15 @@ fun OkHttpClient.newCachelessCallWithProgress(
 ): Call {
     val progressClient = newBuilder()
         .cache(null)
+        .apply {
+            if (listener is CompanionSsrfGuard.SsrfGuardedRequest) {
+                val underlyingDns = (this@newCachelessCallWithProgress.dns as? CompanionSsrfGuard.GuardedDns)
+                    ?.delegateDns()
+                    ?: this@newCachelessCallWithProgress.dns
+                dns(CompanionSsrfGuard.GuardedDns(underlyingDns, activeOnly = false))
+                addNetworkInterceptor(CompanionSsrfGuard.GuardedNetworkInterceptor(activeOnly = false))
+            }
+        }
         .addNetworkInterceptor { chain ->
             val request = chain.request()
                 .newBuilder()

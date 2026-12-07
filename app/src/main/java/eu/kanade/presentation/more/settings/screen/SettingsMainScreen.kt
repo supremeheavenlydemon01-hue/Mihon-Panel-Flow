@@ -41,6 +41,7 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
+import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
 import mihon.icons.materialsymbols.rounded.Storage
@@ -221,6 +222,12 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_security_summary,
             icon = MaterialSymbols.Rounded.Security,
             screen = SettingsSecurityScreen,
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_companion,
+            subtitleRes = MR.strings.pref_companion_summary,
+            icon = MaterialSymbols.Rounded.Public,
+            screen = SettingsCompanionScreen,
         ),
         Item(
             titleRes = MR.strings.pref_category_advanced,

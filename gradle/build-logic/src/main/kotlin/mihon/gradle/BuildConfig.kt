@@ -9,6 +9,7 @@ interface BuildConfig {
     val includeDependencyInfo: Boolean
 }
 
+@Suppress("UNUSED")
 private enum class Distribution {
     LOCAL,
     CI,
@@ -17,21 +18,16 @@ private enum class Distribution {
 }
 
 val Project.Config: BuildConfig get() = object : BuildConfig {
-    private val distribution: Distribution = project.providers.gradleProperty("dist").orNull
-        ?.let { name ->
+    init {
+        project.providers.gradleProperty("dist").orNull?.let { name ->
             Distribution.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 ?: error("Unknown -Pdist=$name, expected one of $distributionNames")
         }
-        ?: Distribution.LOCAL
+    }
 
-    override val includeTelemetry: Boolean = project.flag("include-telemetry")
-        ?: (distribution == Distribution.CI || distribution == Distribution.GITHUB)
-
-    override val uploadCrashlyticsMapping: Boolean = includeTelemetry && (distribution == Distribution.GITHUB)
-
-    override val enableUpdater: Boolean = project.flag("enable-updater")
-        ?: (distribution != Distribution.LOCAL)
-
+    override val includeTelemetry: Boolean = false
+    override val uploadCrashlyticsMapping: Boolean = false
+    override val enableUpdater: Boolean = false
     override val includeDependencyInfo: Boolean = project.flag("include-dependency-info") ?: false
 }
 

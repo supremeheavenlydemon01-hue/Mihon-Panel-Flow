@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
+import eu.kanade.presentation.more.settings.screen.SettingsCompanionScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
 import eu.kanade.presentation.more.settings.screen.SettingsLibraryScreen
@@ -190,6 +191,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsBrowseScreen> {
         SettingsBrowseScreen.Content()
+    }
+    entry<SettingsCompanionScreen> {
+        SettingsCompanionScreen.Content()
     }
     entry<SettingsDataScreen> {
         SettingsDataScreen.Content()

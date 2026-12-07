@@ -14,6 +14,9 @@ import eu.kanade.domain.track.service.DelayedTrackingUpdateWorker
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.App
+import eu.kanade.tachiyomi.companion.CompanionPreferences
+import eu.kanade.tachiyomi.companion.CompanionService
+import eu.kanade.tachiyomi.companion.api.CompanionApiServer
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
@@ -74,6 +77,7 @@ interface AppGraph : ViewModelGraph {
     fun inject(notificationReceiver: NotificationReceiver)
     fun inject(notificationReceiver: SecureActivityDelegateImpl)
     fun inject(extensionInstallActivity: ExtensionInstallActivity)
+    fun inject(companionService: CompanionService)
 
     val context: Context
 
@@ -83,6 +87,8 @@ interface AppGraph : ViewModelGraph {
     val uiPreferences: UiPreferences
     val readerPreferences: ReaderPreferences
     val networkPreferences: NetworkPreferences
+    val companionPreferences: CompanionPreferences
+    val companionApiServer: CompanionApiServer
     val libraryPreferences: LibraryPreferences
     val sourcePreferences: SourcePreferences
     val trackPreferences: TrackPreferences

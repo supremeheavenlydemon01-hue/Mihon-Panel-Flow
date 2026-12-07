@@ -91,3 +91,7 @@
     public <init>();
     public void destroy();
 }
+
+# NanoHTTPD embedded companion API server
+-keep class fi.iki.elonen.** { *; }
+-dontwarn fi.iki.elonen.**

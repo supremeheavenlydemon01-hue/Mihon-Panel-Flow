@@ -73,6 +73,12 @@ object Notifications {
     const val ID_UPDATES_TO_EXTS = -401
     const val ID_EXTENSION_INSTALLER = -402
 
+    /**
+     * Notification channel and id used by the PanelFlow Companion API server.
+     */
+    const val CHANNEL_COMPANION_SERVER = "companion_server_channel"
+    const val ID_COMPANION_SERVER = -801
+
     private val deprecatedChannels = listOf(
         "downloader_channel",
         "downloader_complete_channel",
@@ -160,6 +166,10 @@ object Notifications {
                 buildNotificationChannel(CHANNEL_EXTENSIONS_UPDATE, IMPORTANCE_DEFAULT) {
                     setGroup(GROUP_APK_UPDATES)
                     setName(context.stringResource(MR.strings.channel_ext_updates))
+                },
+                buildNotificationChannel(CHANNEL_COMPANION_SERVER, IMPORTANCE_LOW) {
+                    setName(context.stringResource(MR.strings.channel_companion_server))
+                    setShowBadge(false)
                 },
             ),
         )

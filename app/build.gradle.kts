@@ -35,7 +35,7 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        applicationId = "app.panelflow.companion"
 
         versionCode = 39
         versionName = "0.21.3"
@@ -267,6 +267,7 @@ dependencies {
     implementation(libs.bundles.okhttp)
     implementation(libs.okio)
     implementation(libs.conscrypt) // TLS 1.3 support for Android < 10
+    implementation(libs.nanohttpd)
 
     // Data serialization (JSON, protobuf, xml)
     implementation(libs.bundles.serialization)

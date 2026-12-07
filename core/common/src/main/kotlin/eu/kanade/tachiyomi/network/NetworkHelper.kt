@@ -70,10 +70,14 @@ class NetworkHelper(
     }
 
     val client: OkHttpClient by lazy {
-        clientBuilder()
+        val baseClient = clientBuilder()
             .addInterceptor(
                 CloudflareInterceptor(context, cookieJar, scope, ::defaultUserAgentProvider),
             )
+            .build()
+        baseClient.newBuilder()
+            .dns(CompanionSsrfGuard.GuardedDns(baseClient.dns, activeOnly = true))
+            .addNetworkInterceptor(CompanionSsrfGuard.GuardedNetworkInterceptor(activeOnly = true))
             .build()
     }
 
