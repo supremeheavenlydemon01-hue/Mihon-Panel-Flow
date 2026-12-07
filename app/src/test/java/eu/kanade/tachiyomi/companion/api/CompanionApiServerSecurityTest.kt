@@ -361,7 +361,7 @@ class CompanionApiServerSecurityTest {
 
         // Tampered sourceId / kind / exp / sig all rejected
         httpRequest("GET", proxyPath.replace("/sources/${testSource.id}/", "/sources/999999/"), bearer = null)
-            .status shouldBe 404
+            .status shouldBe 401
         val crossSourcePath = proxyPath.replace("/sources/${testSource.id}/", "/sources/${testSource.id + 1}/")
         httpRequest("GET", crossSourcePath, bearer = null).status shouldBe 401
         httpRequest("GET", proxyPath.replace("kind=page", "kind=cover"), bearer = null).status shouldBe 401
