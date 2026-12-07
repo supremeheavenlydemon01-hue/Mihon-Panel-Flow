@@ -1,0 +1,97 @@
+name: Build PanelFlow Companion APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build PanelFlow Companion APK
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses and install SDK/NDK
+        run: |
+          { yes || true; } | sdkmanager --licenses > /dev/null
+          AVAILABLE_PACKAGES="$(sdkmanager --list)"
+          PACKAGES=("platforms;android-36" "ndk;29.0.14206865")
+          if echo "$AVAILABLE_PACKAGES" | grep -q "platforms;android-37\.2"; then
+            PACKAGES+=("platforms;android-37.2")
+          elif echo "$AVAILABLE_PACKAGES" | grep -q "platforms;android-37"; then
+            PACKAGES+=("platforms;android-37")
+          fi
+          sdkmanager "${PACKAGES[@]}"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare build logs directory
+        run: mkdir -p build-logs
+
+      - name: Check code formatting
+        run: |
+          set -o pipefail
+          ./gradlew spotlessCheck 2>&1 | tee build-logs/spotless-check.log
+
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest -Pdist=foss 2>&1 | tee build-logs/unit-tests.log
+
+      - name: Verify SQLDelight migrations
+        run: |
+          set -o pipefail
+          ./gradlew verifySqlDelightMigration 2>&1 | tee build-logs/sqldelight-migration.log
+
+      - name: Build Debug APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug -Pdist=foss 2>&1 | tee build-logs/assemble-debug.log
+
+      - name: Build Release APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -Pdist=foss 2>&1 | tee build-logs/assemble-release.log
+
+      - name: Upload build logs and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-and-test-reports-${{ github.sha }}
+          if-no-files-found: ignore
+          path: |
+            build-logs/
+            **/build/reports/tests/
+            **/build/test-results/
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: panelflow-companion-apks-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
